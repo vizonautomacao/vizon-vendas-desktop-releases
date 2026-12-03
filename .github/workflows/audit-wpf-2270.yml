@@ -1,0 +1,44 @@
+name: Auditoria somente leitura WPF 2.2.70
+on:
+  push:
+    branches: [audit/20261202-wpf-2270-channel]
+    paths: ['.github/workflows/audit-wpf-2270.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Validar canal publico e fonte original sem publicar
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, hashlib, zipfile, io, re
+          root='https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/'
+          expected='6f9743da8824d4a32221440b817715cb479a0a74bdcc8fb37bbb2195edda1548'
+          def get(url, timeout=120):
+              req=urllib.request.Request(url,headers={'User-Agent':'VIZON-VENDAS/2.2.67','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=timeout) as r:
+                  return r.read()
+          m=json.loads(get(root+'latest/download/latest.json',7))
+          print('Manifesto:',json.dumps({k:m.get(k) for k in ('version','fileName','sha256','downloadUrl')}),flush=True)
+          assert m['version']=='2.2.70'
+          assert m['downloadUrl']==root+'download/v2.2.67/VIZON-VENDAS-Setup-2.2.70-Windows10-x86-x64.exe'
+          assert m['sha256'].lower()==expected
+          assert m['fileName']=='VIZON-VENDAS-Setup-2.2.70-Windows10-x86-x64.exe'
+          assert hashlib.sha256(get(m['downloadUrl'])).hexdigest()==expected
+          print('CANAL PUBLICO E HASH 2.2.70 APROVADOS',flush=True)
+          data=get(root+'download/v2.2.67/VIZON-VENDAS-2.2.67-FIX66-R1-SINCRONIZACAO-CANDIDATO-PACOTE-COMPLETO.zip')
+          assert hashlib.sha256(data).hexdigest()=='c1fa93fe183f474af9fd2c87de15da5fa0a681f1a003843c732b52a31fb7e8d3'
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+              for name in ('DesktopUpdater.cs','ApiClient.cs','App.xaml.cs','SyncEngine.cs'):
+                  paths=[p for p in z.namelist() if p.endswith('/'+name)]
+                  assert len(paths)==1,(name,paths)
+                  src=z.read(paths[0]).decode('utf-8-sig')
+                  print(name,flush=True)
+                  for i,line in enumerate(src.splitlines(),1):
+                      if re.search(r'CurrentVersion|DefaultManifestUrl|VIZON_UPDATE_MANIFEST_URL|TryRunBeforeLoginAsync|AppVersion\s*=|x-vizon-app-version|Timeout=|FromSeconds\(2\)|PingDeviceAsync\(|Wait-Process|CompareVersions\(|Start-Process|Task.Delay\(',line):
+                          print(str(i)+': '+line.strip()[:350],flush=True)
+          print('FONTE BASE VERIFICADA',flush=True)
+          PY
