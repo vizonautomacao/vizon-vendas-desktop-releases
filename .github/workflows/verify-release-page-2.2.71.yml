@@ -1,0 +1,50 @@
+name: Conferir a página da versão WPF 2.2.71
+on:
+  push:
+    branches: [release/wpf-2.2.71-fix69]
+    paths: [.github/workflows/verify-release-page-2.2.71.yml]
+permissions:
+  contents: write
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Alinhar as notas ao manifesto já publicado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import os
+          import requests
+          repo = "vizonautomacao/vizon-vendas-desktop-releases"
+          api = "https://api.github.com/repos/" + repo
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Cache-Control": "no-cache"}
+          def get(url, **kwargs):
+              response = requests.get(url, timeout=20, **kwargs)
+              response.raise_for_status()
+              return response.json()
+          record = get(api + "/contents/publications/2.2.71.json",
+                       params={"ref": "7805089ed19b298b5e2d291ab24ef96440c272a3"},
+                       headers={**headers, "Accept": "application/vnd.github.raw+json"})
+          manifest = get(record["updater_manifest_url"],
+                         headers={"User-Agent": "VIZON-VENDAS/2.2.70", "Cache-Control": "no-cache"})
+          assert manifest == record["manifest"]
+          release = get(api + "/releases/latest", headers=headers)
+          assert release["id"] == record["release_id"] and release["tag_name"] == record["release_tag"]
+          assert release["name"].startswith("VIZON VENDAS 2.2.71")
+          names = {asset["name"]: asset for asset in release["assets"]}
+          assert names[manifest["fileName"]]["digest"] == "sha256:" + manifest["sha256"]
+          assert names["latest.json"]["id"] == record["verification"]["manifest_asset_id"]
+          heading = "# VIZON VENDAS WPF 2.2.71 — FIX69"
+          if not (release["body"] or "").startswith(heading):
+              content = (heading + "\n\nO PDV reduz a frequência das consultas de sessão enquanto o caixa está ocioso. "
+                         "A atualização é verificada ao abrir o VIZON VENDAS com conexão à internet.\n\n"
+                         "[Baixar o instalador 2.2.71](" + manifest["downloadUrl"] + ")\n\n---\n\n" +
+                         (release["body"] or ""))
+              response = requests.patch(api + "/releases/" + str(release["id"]), headers=headers,
+                                        json={"body": content}, timeout=20)
+              response.raise_for_status()
+              assert response.json()["body"].startswith(heading)
+          print("Notas, manifesto público e registro oficial conferem na versão 2.2.71.")
+          PY
