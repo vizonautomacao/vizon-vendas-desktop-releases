@@ -1,0 +1,41 @@
+{
+  "version": "2.2.71",
+  "fix": "FIX69",
+  "status": "published",
+  "verified_at": "2026-12-03T14:49:48Z",
+  "repository": "vizonautomacao/vizon-vendas-desktop-releases",
+  "release_id": 434282035,
+  "release_tag": "v2.2.67",
+  "release_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/tag/v2.2.67",
+  "updater_manifest_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/latest/download/latest.json",
+  "manifest": {
+    "version": "2.2.71",
+    "downloadUrl": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/download/v2.2.67/VIZON-VENDAS-Setup-2.2.71-Windows10-x86-x64.exe",
+    "sha256": "58fd74b88f865e8f1088ef474e889c7ff14c1c25be4e39a7433803a739e6bd9b",
+    "fileName": "VIZON-VENDAS-Setup-2.2.71-Windows10-x86-x64.exe",
+    "notes": "FIX69: reduz as consultas de sessão do PDV ocioso."
+  },
+  "installer": {
+    "file_name": "VIZON-VENDAS-Setup-2.2.71-Windows10-x86-x64.exe",
+    "size_bytes": 99056612,
+    "sha256": "58fd74b88f865e8f1088ef474e889c7ff14c1c25be4e39a7433803a739e6bd9b",
+    "asset_id": 827631024
+  },
+  "build": {
+    "source_commit": "1948cc53bdb4352f50750746f75aa6e13bb73848",
+    "workflow_run_id": 47125103463,
+    "artifact_id": 15732685545,
+    "artifact_sha256": "44eb3a71321b2be59b5804cb6001a6d0e2514e19873b6c294b4a70b79dd36b3d"
+  },
+  "verification": {
+    "workflow_run_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/actions/runs/47130726269",
+    "exact_updater_endpoint": "passed",
+    "public_installer_download_sha256": "passed",
+    "public_installer_download_after_activation": "passed",
+    "manifest_asset_id": 827631536,
+    "manifest_sha256": "6b2b95b9d751fa2734632a76d70a40ea12763c598ebcd0e7429c6682540b3bea",
+    "previous_assets_preserved": true,
+    "previous_manifest_asset_id": 729790736,
+    "previous_manifest_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/download/v2.2.67/latest-2.2.70-729790736.json"
+  }
+}
