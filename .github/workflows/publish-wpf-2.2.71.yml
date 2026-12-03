@@ -1,0 +1,91 @@
+name: Publicar VIZON VENDAS 2.2.71 FIX69
+on:
+  push:
+    branches: [release/wpf-2.2.71-fix69]
+    paths: [.github/workflows/publish-wpf-2.2.71.yml]
+permissions:
+  contents: write
+concurrency:
+  group: vizon-vendas-publicar-canal-estavel
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir o canal atual e preparar o recebimento privado do candidato
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          /usr/bin/python3 publications/tools/publish-2.2.71.py preflight
+          umask 077
+          openssl req -new -x509 -newkey rsa:3072 -nodes -days 1 -subj /CN=VIZON-FIX69 \
+            -keyout "$RUNNER_TEMP/receiver.key" -out "$RUNNER_TEMP/receiver.pem" 2>/dev/null
+      - name: Disponibilizar a chave pública da execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: recipient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receiver.pem
+          retention-days: 1
+          if-no-files-found: error
+      - name: Receber o pacote homologado de acesso temporário
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import base64, hashlib, os, pathlib, re, subprocess, time
+          import requests
+          from urllib.parse import urlsplit
+
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          source = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"]
+          run = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+          path = source + "/contents/transfer/" + run + ".b64"
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                     "Accept": "application/vnd.github.raw+json"}
+          for _ in range(120):
+              result = requests.get(path, headers=headers, params={"ref": os.environ["GITHUB_REF_NAME"]},
+                                    timeout=(5, 15))
+              if result.status_code == 200:
+                  break
+              if result.status_code != 404:
+                  result.raise_for_status()
+              time.sleep(6)
+          else:
+              raise SystemExit("Transferência de homologação não recebida.")
+          envelope = base64.b64decode(result.content.strip(), validate=True)
+          decode = subprocess.run(["openssl", "cms", "-decrypt", "-binary", "-inform", "DER",
+                                   "-inkey", str(root / "receiver.key"), "-recip", str(root / "receiver.pem")],
+                                  input=envelope, stdout=subprocess.PIPE, check=True)
+          (root / "receiver.key").unlink()
+          url = decode.stdout.decode().strip()
+          parsed = urlsplit(url)
+          assert parsed.scheme == "https" and re.fullmatch(r"[a-z0-9-]+\.oaiusercontent\.com", parsed.netloc)
+          assert re.fullmatch(r"/files/[a-zA-Z0-9-]+/raw", parsed.path)
+          expected = "44eb3a71321b2be59b5804cb6001a6d0e2514e19873b6c294b4a70b79dd36b3d"
+          digest = hashlib.sha256()
+          # A URL assinada fica somente em memória e os erros não a imprimem.
+          try:
+              with requests.get(url, stream=True, timeout=(15, 90)) as response:
+                  if response.status_code != 200:
+                      raise SystemExit("Transferência respondeu HTTP " + str(response.status_code))
+                  with (root / "candidate.zip").open("wb") as f:
+                      for block in response.iter_content(1024 * 1024):
+                          f.write(block)
+                          digest.update(block)
+          except requests.RequestException as exc:
+              raise SystemExit("Transferência indisponível: " + type(exc).__name__) from None
+          assert digest.hexdigest() == expected, "Pacote divergente do artefato oficial do GitHub Actions."
+          print("Arquivo da compilação 47125103463 recebido e conferido.")
+          PY
+      - name: Publicar o EXE e conferir a atualização antes e depois de ativar o manifesto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: /usr/bin/python3 publications/tools/publish-2.2.71.py "$RUNNER_TEMP/candidate.zip"
+      - name: Limpar os dados temporários da transferência
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/receiver.key" "$RUNNER_TEMP/candidate.zip" "$RUNNER_TEMP/VIZON-VENDAS-Setup-2.2.71-Windows10-x86-x64.exe"
