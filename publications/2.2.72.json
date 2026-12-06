@@ -1,0 +1,43 @@
+{
+  "version": "2.2.72",
+  "fix": "FIX70-R3",
+  "status": "published",
+  "verified_at": "2026-12-06T15:21:45Z",
+  "repository": "vizonautomacao/vizon-vendas-desktop-releases",
+  "release_id": 434282035,
+  "release_tag": "v2.2.67",
+  "release_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/tag/v2.2.67",
+  "updater_manifest_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/latest/download/latest.json",
+  "manifest": {
+    "version": "2.2.72",
+    "downloadUrl": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/download/v2.2.67/VIZON-VENDAS-Setup-2.2.72-Windows10-x86-x64.exe",
+    "sha256": "68526ce464658204d8b142bf44faed596e994269d763bd1c1a76a1a5cb8dde6e",
+    "fileName": "VIZON-VENDAS-Setup-2.2.72-Windows10-x86-x64.exe",
+    "notes": "FIX70-R3: Central de Comandas e Cozinha compartilham monitor por eventos; preserva contingência e modo offline."
+  },
+  "installer": {
+    "file_name": "VIZON-VENDAS-Setup-2.2.72-Windows10-x86-x64.exe",
+    "size_bytes": 99073558,
+    "sha256": "68526ce464658204d8b142bf44faed596e994269d763bd1c1a76a1a5cb8dde6e",
+    "asset_id": 841431490
+  },
+  "build": {
+    "source_commit": "4a6bef880ff66b29f5da48299a30b803e5db7b19",
+    "workflow_run_id": 47571879186,
+    "artifact_id": 15954925267,
+    "artifact_sha256": "d156856c39683fc82a9cf1008c11b0d5a4d4c89935afd6278a7d93a2c3ac6972",
+    "web_production_commit": "f85830e2c43c4c814d96a57938f50216cf497439",
+    "migration": "20261206145004_delivery_tables_sync_revision_fix70_r3.sql"
+  },
+  "verification": {
+    "workflow_run_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/actions/runs/47666199124",
+    "exact_updater_endpoint": "passed",
+    "public_installer_download_sha256": "passed",
+    "public_installer_download_after_activation": "passed",
+    "manifest_asset_id": 841431726,
+    "manifest_sha256": "430730de44bdcf08d85a980adf5e7e74a6c6a492f217f6f08bb409c03c16c0e0",
+    "previous_assets_preserved": true,
+    "previous_manifest_asset_id": 827631536,
+    "previous_manifest_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/download/v2.2.67/latest-2.2.71-827631536.json"
+  }
+}
