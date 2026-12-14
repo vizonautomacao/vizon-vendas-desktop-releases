@@ -1,0 +1,55 @@
+{
+  "version": "2.2.73",
+  "fix": "FIX71-LOGO",
+  "status": "published",
+  "verified_at": "2026-12-14T13:00:26Z",
+  "repository": "vizonautomacao/vizon-vendas-desktop-releases",
+  "release_id": 434282035,
+  "release_tag": "v2.2.67",
+  "release_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/tag/v2.2.67",
+  "updater_manifest_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/latest/download/latest.json",
+  "manifest": {
+    "version": "2.2.73",
+    "downloadUrl": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/download/v2.2.67/VIZON-VENDAS-Setup-2.2.73-Windows10-x86-x64.exe",
+    "sha256": "119dc4f979406a8374ae2c1163d09bb561db63794fcae6708b2c632204326665",
+    "fileName": "VIZON-VENDAS-Setup-2.2.73-Windows10-x86-x64.exe",
+    "notes": "FIX71-LOGO: Logomarca opcional no F9 para vendas e comandas, com configurações independentes e padrão desativado."
+  },
+  "installer": {
+    "file_name": "VIZON-VENDAS-Setup-2.2.73-Windows10-x86-x64.exe",
+    "size_bytes": 99083483,
+    "sha256": "119dc4f979406a8374ae2c1163d09bb561db63794fcae6708b2c632204326665",
+    "asset_id": 879702574
+  },
+  "build": {
+    "source_repository": "vizonautomacao/VIZON-DELIVERY",
+    "source_commit": "0e2bcef87c10857c0310577b6561898690ccc08b",
+    "source_branch": "candidate/wpf-2.2.73-logo-20261214",
+    "base_source_commit": "4a6bef880ff66b29f5da48299a30b803e5db7b19",
+    "workflow_run_id": 49282009140,
+    "artifact_id": 16749815902,
+    "artifact_sha256": "44e12c4723b9571cdde40a9ebf1599f911477a7fe5767b46ada25b983ca0cd65",
+    "recompiled_for_release": false
+  },
+  "validation": {
+    "physical_test": "Aprovado pelo responsável em 2026-12-14",
+    "legacy_test_caveats": [
+      "FIX55: Elgin PB05 STX+00835+ETX",
+      "FIX57: área segura 80 mm",
+      "FIX60: item 006 em comprovante 58 mm"
+    ],
+    "web_deploy_required": false,
+    "database_migration_required": false
+  },
+  "verification": {
+    "workflow_run_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/actions/runs/49291569557",
+    "exact_updater_endpoint": "passed",
+    "public_installer_download_sha256": "passed",
+    "public_installer_download_after_activation": "passed",
+    "manifest_asset_id": 879703868,
+    "manifest_sha256": "815410c81db448ccb9aa0201e9cd4a6e79c86149076391fccd423b60aaf45859",
+    "previous_assets_preserved": true,
+    "previous_manifest_asset_id": 841431726,
+    "previous_manifest_url": "https://github.com/vizonautomacao/vizon-vendas-desktop-releases/releases/download/v2.2.67/latest-2.2.72-841431726.json"
+  }
+}
